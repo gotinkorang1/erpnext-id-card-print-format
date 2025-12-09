@@ -1,0 +1,88 @@
+<!--
+  ERPNext Custom Print Format: Employee ID Card (2 per A4 sheet)
+  Author: Gershon Adjei Otinkorang
+  Description:
+  - Prints TWO ID cards on one A4 page
+  - Each card has FRONT and BACK sides
+  - Uses ERPNext templating (Jinja)
+-->
+
+<div class="id-sheet">
+
+  {# Loop twice → two ID cards per sheet #}
+  {% for i in range(2) %}
+  
+    <div class="id-column">
+
+      <!-- =======================
+           FRONT OF ID CARD
+      ======================== -->
+      <div class="id-card front">
+
+        <!-- Company Header -->
+        <div class="header">{{ doc.company }}</div>
+
+        <!-- Main Content: Photo + Employee Details -->
+        <div class="card-body">
+          
+          <!-- Employee Photo -->
+          <div class="photo-box">
+            <img src="{{ doc.image | abs_url }}" 
+                 alt="Employee Photo" 
+                 class="photo">
+          </div>
+
+          <!-- Employee Info -->
+          <div class="details">
+            <p><span class="label">姓名 Name:</span> <span class="value">{{ doc.employee_name }}</span></p>
+            <p><span class="label">工号 ID:</span> <span class="value">{{ doc.name }}</span></p>
+            <p><span class="label">职位 Role:</span> <span class="value">{{ doc.designation }}</span></p>
+            <p><span class="label">部门 Dept.:</span> <span class="value">{{ doc.department }}</span></p>
+          </div>
+
+        </div>
+
+        <!-- Signature Area -->
+        <div class="signature-field">
+          <div class="signature-line"></div>
+          <div class="signature-label">授权签名 Authorized Signature</div>
+        </div>
+
+        <!-- Watermark (Company Logo Light) -->
+        <div class="watermark">
+          <img src="/files/fgyhggggggg.svg" alt="Watermark">
+        </div>
+
+      </div>
+
+
+      <!-- =======================
+           BACK OF ID CARD
+      ======================== -->
+      <div class="id-card back">
+
+        <!-- Logo + Company Name -->
+        <div class="back-top">
+          <img src="/files/fgyhggggggg.svg" class="logo" alt="Company Logo">
+          <h4>GREENHOUSE GROUP</h4>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="contact">
+          <p>+233-272-298688</p>
+          <p>info@greenhouseintdev.com</p>
+        </div>
+
+        <!-- QR Code (Website) -->
+        <div class="qr">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?data=https://greenhouseintdev.com&size=110x110" 
+               alt="QR Code">
+        </div>
+
+      </div>
+
+    </div>
+  
+  {% endfor %}
+
+</div>
