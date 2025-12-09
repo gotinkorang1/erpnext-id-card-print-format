@@ -1,7 +1,3 @@
-Absolutely! Below is a **fully polished, markdown-perfect, GitHub-ready README.md** — beautifully formatted, clean, and ready for you to **copy & paste directly** into GitHub.
-
----
-
 # 📛 ERPNext Employee ID Card Print Format (A4 – Dual Layout)
 
 A clean and customizable ERPNext print format that generates **two employee ID cards per A4 sheet**, each with **front and back designs**.
