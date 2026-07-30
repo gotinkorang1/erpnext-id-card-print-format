@@ -1,181 +1,148 @@
 # 📛 ERPNext Employee ID Card Print Format (A4 – Dual Layout)
 
-A clean and customizable ERPNext print format that generates **two employee ID cards per A4 sheet**, each with **front and back designs**.
-Built using Jinja + CSS and optimized for ERPNext's PDF engine, this template is perfect for HR departments, PVC card printers, and organizations requiring professional staff identification cards.
+A clean, customizable ERPNext print format that generates **two employee ID
+cards per A4 sheet**, each with a **front and back design**. Built with Jinja +
+CSS and tuned for ERPNext's PDF engine — suitable for HR departments, in-house
+card printing, and any organization that issues staff identification.
+
+The template is **bilingual (Chinese / English)**: every field label carries
+both scripts (姓名 Name, 工号 ID, 职位 Role, 部门 Dept., 授权签名 Authorized
+Signature), so a card is readable by staff in either language.
 
 ---
 
 ## 🚀 Features
 
-* ✔ **Two ID cards per A4 sheet**
-* ✔ **Front + Back layout**
-* ✔ Dynamic data using ERPNext Jinja templating
-* ✔ Supports **employee photos**, watermarks, signatures & QR codes
-* ✔ Optimized for PDF export and real printing (cm-accurate sizes)
-* ✔ Clean modular structure (HTML + CSS in separate files)
-* ✔ Easily customizable brand colors, logos, and layout
+- Two ID cards per A4 sheet
+- Front + back layout, stacked so one sheet yields one complete card once cut
+- Bilingual Chinese / English field labels
+- Dynamic data pulled straight from ERPNext via Jinja
+- Supports employee photos, a faded logo watermark, a signature area, and a QR code
+- Centimetre-accurate sizing (9.2 × 5.7 cm cards) so print output is predictable
+- Plain HTML + CSS — no build step, no dependencies
 
 ---
 
-## 📸 Preview
-
-> *(Add your final printed output screenshot here)*
-> Place your image at:
-
-```
-/assets/preview.png
-```
-
----
-
-## 📂 Repository Structure
+## 📂 Repository structure
 
 ```
 erpnext-id-card-print-format/
-│
-├── src/
-│   ├── id_card_template.html     # Main Jinja/HTML print format
-│   ├── id_card_styles.css        # Stylesheet for A4 and card layout
-│
-├── assets/
-│   ├── preview.png               # Optional preview screenshot
-│
-├── README.md                     # Project documentation
-└── LICENSE                       # Open-source license (optional)
+├── print_format.html    # The Jinja/HTML print format
+├── print_format.css     # Stylesheet for the A4 sheet and card layout
+├── README.md
+└── LICENSE              # MIT
 ```
+
+> Both files live at the repository root. Copy their contents directly into
+> ERPNext as described below.
 
 ---
 
 ## 🛠 Installation (ERPNext)
 
-### 1️⃣ Create a New Print Format
-
-Navigate to:
+### 1. Create a new print format
 
 **ERPNext → Settings → Print Format → New**
 
 Set:
 
-* **Module:** HR
-* **Custom Format:** ✔
-* **Print Format Type:** Jinja
-* **HTML Format:** ✔
+- **Module:** HR
+- **Document Type:** Employee
+- **Custom Format:** ✔
+- **Print Format Type:** Jinja
+- **HTML:** ✔
+
+### 2. Add the HTML
+
+Open [`print_format.html`](print_format.html), copy the entire file, and paste
+it into the **HTML** field of your print format.
+
+### 3. Add the CSS
+
+Open [`print_format.css`](print_format.css), copy all of it, and paste it into
+the **CSS / Style** section of the print format.
+
+### 4. Make sure employee photos are set
+
+In the **Employee** doctype, set the **Image** field. The template renders it
+with `{{ doc.image | abs_url }}` — the `abs_url` filter makes the path absolute
+so the image survives the trip through the PDF renderer. A relative path looks
+fine in the browser preview and then prints blank.
+
+### 5. Print or export
+
+Open any Employee record → **Print** → select this print format. You get the
+**front** (top) and **back** (bottom) on one A4 sheet, sized to cut into a
+single card.
 
 ---
 
-### 2️⃣ Add the HTML Template
+## 🎨 Customization
 
-Open:
+### Card dimensions
 
-```
-src/id_card_template.html
-```
+Edit `print_format.css`:
 
-Copy the entire file → paste into the **HTML field** of your print format.
-
----
-
-### 3️⃣ Add the CSS
-
-Open:
-
-```
-src/id_card_styles.css
+```css
+.id-card {
+  width: 9.2cm;
+  height: 5.7cm;
+}
 ```
 
-Copy all contents → paste into the **"Styles" or "CSS"** section of the print format.
+> Note: these dimensions are slightly larger than the ID-1 standard
+> (8.56 × 5.4 cm) used by most PVC card printers and badge holders. They print
+> and cut cleanly on A4; adjust here if you are feeding a dedicated card printer.
 
----
+### Logo / watermark
 
-### 4️⃣ Ensure Employee Images Are Set
+The template references a logo at `/files/your-logo.svg`. Upload your logo to
+ERPNext (**File Manager**) and replace the path in both the watermark and the
+back-of-card `<img>` tags in `print_format.html`.
 
-In Employee Doctype:
+### QR code
 
-* Set the **Image** field
-* The template uses `{{ doc.image | abs_url }}` so PDF renders correctly
-
----
-
-### 5️⃣ Print or Export
-
-Go to any Employee → **Print → Select This Template**
-You will see:
-
-* 🪪 **Front** (top card)
-* 🪪 **Back** (bottom card)
-
-For **two cards per A4 sheet**.
-
----
-
-## 🎨 Customization Guide
-
-### Change Card Dimensions
-
-Edit `id_card_styles.css`:
+The current QR is generated by an external service and encodes a fixed URL:
 
 ```
-width: 9.2cm;
-height: 5.7cm;
+https://api.qrserver.com/v1/create-qr-code/?data=https://your-company.com&size=110x110
 ```
 
-### Replace Company Logo / Watermark
-
-Change:
-
-```
-/files/fgyhggggggg.svg
-```
-
-### Update QR Code
-
-Replace the website URL:
-
-```
-https://api.qrserver.com/v1/create-qr-code/?data=https://greenhouseintdev.com
-```
-
-Or use dynamic values:
+For a **per-employee** QR (recommended), encode the employee ID instead:
 
 ```
 ?data={{ doc.name }}
 ```
 
+> ⚠️ The external generator means printing depends on that service being
+> reachable, and a fixed URL produces an identical QR on every card. Encoding
+> `{{ doc.name }}` — or generating the QR locally — makes each card unique and
+> removes the runtime dependency.
+
 ---
 
-## 💡 Future Enhancements
+## 💡 Possible enhancements
 
-You may add:
-
-* Employee-specific QR codes
-* Barcode integration
-* Multi-language versions
-* Theme variations (dark, blue, corporate, etc.)
-* PVC card printer dimensions
+- Per-employee QR / barcode
+- Locally generated QR (no third-party call at print time)
+- ID-1 dimensions for PVC card printers
+- Additional theme variations
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome!
-Submit pull requests for:
-
-* New styles
-* Bug fixes
-* Additional templates
-* Improved print alignment
+Pull requests welcome — new styles, alignment fixes, additional layouts.
 
 ---
 
 ## 📄 License
 
-MIT License recommended.
-(Ask me if you'd like a LICENSE file generated.)
+MIT License. See [`LICENSE`](LICENSE).
 
 ---
 
 ## 👤 Author
 
-**Gershon Adjei Otinkorang**
-Innovative IT Specialist & Cloud Engineer
+**Gershon Adjei Otinkorang** — IT Support Specialist
 Ghana 🇬🇭
